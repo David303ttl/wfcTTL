@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>wfcTTL User Manual @VERSION@</title>
+<style>
+  @page {
+    size: A4;
+    margin: 17mm 15mm 18mm 15mm;
+    @bottom-left { content: "wfcTTL User Manual @VERSION@"; font: 8pt "Segoe UI", sans-serif; color: #777; }
+    @bottom-right { content: counter(page); font: 8pt "Segoe UI", sans-serif; color: #777; }
+  }
+  @page :first { @bottom-left { content: none; } @bottom-right { content: none; } }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 10pt/1.45 "Segoe UI", Arial, sans-serif; color: #1c2126; }
+  h1 { font-size: 20pt; margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 2.5pt solid #1f7a6d; break-before: page; }
+  h1.flow { break-before: auto; margin-top: 8mm; }
+  h2 { font-size: 13pt; margin: 6mm 0 2mm; color: #14584f; break-after: avoid; }
+  h3 { font-size: 10.5pt; margin: 4mm 0 1.5mm; break-after: avoid; }
+  p { margin: 0 0 2.5mm; }
+  ul, ol { margin: 0 0 2.5mm; padding-left: 6mm; }
+  li { margin-bottom: 1mm; }
+  a { color: #14584f; text-decoration: none; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 3mm; font-size: 9pt; }
+  th, td { text-align: left; vertical-align: top; padding: 1.2mm 2mm; border: 0.5pt solid #c9d2d6; }
+  th { background: #e8f1ef; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  figure { margin: 2mm 0 4mm; break-inside: avoid; }
+  figure img { width: 86%; display: block; margin: 0 auto; }
+  .quick figure img { width: 66%; }
+  kbd { font: 8.5pt Consolas, monospace; border: 0.5pt solid #99a4aa; border-radius: 2pt; padding: 0 1.2mm; background: #f3f5f6; white-space: nowrap; }
+  code { font: 9pt Consolas, monospace; background: #f3f5f6; padding: 0 0.8mm; }
+  pre { font: 8.5pt/1.4 Consolas, monospace; background: #f3f5f6; padding: 3mm; margin: 0 0 3mm; break-inside: avoid; }
+  .ui { font-weight: 600; }
+  .note { border-left: 3pt solid #1f7a6d; background: #eef6f4; padding: 2mm 3mm; margin: 0 0 3mm; break-inside: avoid; }
+
+  .cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; }
+  .cover .name { font-size: 48pt; font-weight: 700; line-height: 1.1; }
+  .cover .sub { font-size: 16pt; color: #14584f; margin: 3mm 0 12mm; }
+  .cover .meta { font-size: 10pt; color: #555; }
+  .contents { columns: 2; column-gap: 10mm; }
+  .contents ol { margin-top: 1mm; }
+  .contents p { font-weight: 600; margin: 3mm 0 0; break-after: avoid; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="name">wfcTTL</div>
+  <div class="sub">Single-cycle waveform toolkit for Windows<br>Quick Guide and User Manual</div>
+  <div class="meta">Version @VERSION@<br>Copyright &copy; 2026 Pawel Marczak<br>Free software under the GNU General Public License, version 3 or later</div>
+</section>
+
+<h1>Contents</h1>
+<div class="contents">
+  <p><a href="#quick">Quick Guide</a></p>
+  <ol>
+    <li><a href="#q-before">Before you start</a></li>
+    <li><a href="#q-steps">From audio file to chain</a></li>
+    <li><a href="#q-tips">If something does not work</a></li>
+  </ol>
+  <p><a href="#concepts">1. Concepts</a></p>
+  <p><a href="#window">2. The window</a></p>
+  <p><a href="#import">3. Import</a></p>
+  <p><a href="#detect">4. Detect</a></p>
+  <ol>
+    <li><a href="#d-modes">Modes and basic settings</a></li>
+    <li><a href="#d-cycles">Working with cycles</a></li>
+    <li><a href="#d-bounds">Editing boundaries</a></li>
+    <li><a href="#d-pick">Building a chain</a></li>
+    <li><a href="#d-advanced">Advanced settings</a></li>
+    <li><a href="#d-presets">Presets</a></li>
+  </ol>
+  <p><a href="#library">5. Library</a></p>
+  <p><a href="#export">6. Export</a></p>
+  <p><a href="#settings">7. Settings</a></p>
+  <p><a href="#files">8. Files and folders</a></p>
+  <p><a href="#keys">9. Keyboard and mouse</a></p>
+  <p><a href="#trouble">10. Troubleshooting</a></p>
+  <p><a href="#license">11. Licence</a></p>
+</div>
+
+<!-- ===================================================================== -->
+<div class="quick">
+<h1 id="quick">Quick Guide</h1>
+
+<p>wfcTTL finds single-cycle waveforms in your audio, lets you pick and arrange them, and writes them as <em>chain</em> files for hardware samplers.</p>
+
+<h2 id="q-before">Before you start</h2>
+<ul>
+  <li>Windows 10 or 11.</li>
+  <li>There is no installer. Put <code>wfcTTL.exe</code> anywhere and run it.</li>
+  <li>Use a source with a steady pitch for part of its length: a held synth note, a sustained instrument or voice. Drums and noise give few or no cycles.</li>
+  <li>Sources must be WAV, AIFF, FLAC, MP3 or OGG, between 8 and 192 kHz, at least 0.25 s long.</li>
+</ul>
+
+<h2 id="q-steps">From audio file to chain</h2>
+
+<h3>1. Import</h3>
+<p>On the <span class="ui">1 Import</span> tab press <span class="ui">Import Sources...</span> (<kbd>Ctrl+O</kbd>), or drop the file onto the tab. The waveform appears. For a long file you can tick <span class="ui">Enable Analysis Region</span> and drag the handles to limit what is analysed.</p>
+<figure><img src="images/import.png" alt="Import tab with a loaded source"></figure>
+
+<h3>2. Analyze</h3>
+<p>Open <span class="ui">2 Detect</span> and press <span class="ui">Analyze</span> (<kbd>Ctrl+Enter</kbd>). The grid fills with cycles. Click a cycle to see it, and press <kbd>Space</kbd> to hear it looped. The line under the settings shows how many cycles were detected and how many are different enough to be listed as unique.</p>
+
+<h3>3. Pick</h3>
+<p>Set <span class="ui">Target Count</span> (<span class="ui">[change]</span>) to the number of cycles you want in one chain: 4, 8, 16, 32 or 64. Press <span class="ui">Auto-Pick</span>. wfcTTL builds the chain and switches to the Export tab. To try another selection, go back to Detect and press <span class="ui">Re-Pick</span> (<kbd>Ctrl+R</kbd>).</p>
+<figure><img src="images/detect.png" alt="Detect tab after Analyze and Auto-Pick"></figure>
+
+<h3>4. Save to the Library (optional)</h3>
+<p>On <span class="ui">3 Library</span> press <span class="ui">Save detection</span> to keep the listed cycles for later sessions. The first time, you are asked for a library folder. Saved cycles can be mixed with cycles from other files.</p>
+<figure><img src="images/library.png" alt="Library tab with a saved collection and an export chain"></figure>
+
+<h3>5. Export</h3>
+<p>On <span class="ui">4 Export</span> choose <span class="ui">Sample rate</span> and <span class="ui">Frame length</span> to suit your sampler, then press <span class="ui">Export</span> (<kbd>Ctrl+E</kbd>). The first time, you are asked for an export folder. <span class="ui">Open in Explorer</span> shows the result: a chain WAV in the <code>chains</code> folder.</p>
+<figure><img src="images/export.png" alt="Export tab after a successful export"></figure>
+
+<h2 id="q-tips">If something does not work</h2>
+<table>
+  <thead><tr><th style="width:38%">What you see</th><th>Try</th></tr></thead>
+  <tbody>
+    <tr><td>Analyze finds few or no cycles</td><td>On Detect, raise <span class="ui">Length tolerance</span>, or apply the <span class="ui">Relaxed</span> preset (Advanced &rsaquo; Presets).</td></tr>
+    <tr><td>"Picked X of Y"</td><td>There are not enough different cycles. Raise <span class="ui">Similarity limit</span>, or lower <span class="ui">Target Count</span>.</td></tr>
+    <tr><td><span class="ui">Export</span> is greyed out</td><td>The chain holds fewer cycles than the target. Run Auto-Pick again, or add cycles in the Library.</td></tr>
+  </tbody>
+</table>
+
+</div>
+
+<!-- ===================================================================== -->
+<h1 id="concepts">1. Concepts</h1>
+<table>
+  <tbody>
+    <tr><th style="width:24%">Cycle</th><td>One period of a waveform, cut out of the source. Looped, it plays as a steady tone.</td></tr>
+    <tr><th>Source</th><td>The audio file you are analysing.</td></tr>
+    <tr><th>Chain</th><td>Several cycles joined end to end in one WAV file, each the same length (the <em>frame length</em>). A sampler can then step through them by slot.</td></tr>
+    <tr><th>Cycles per chain / Target Count</th><td>How many cycles one chain holds: 4, 8, 16, 32 or 64. It is one shared setting on Detect, Library and Export.</td></tr>
+    <tr><th>Frame length</th><td>Samples per cycle in the exported files.</td></tr>
+    <tr><th>Library</th><td>A folder of saved cycles, grouped in collections, that stays between sessions.</td></tr>
+  </tbody>
+</table>
+
+<!-- ===================================================================== -->
+<h1 class="flow" id="window">2. The window</h1>
+<ul>
+  <li><strong>Tabs.</strong> <span class="ui">1 Import</span>, <span class="ui">2 Detect</span>, <span class="ui">3 Library</span>, <span class="ui">4 Export</span> and <span class="ui">Settings</span>. Detect needs a loaded source. Export needs detection results or cycles in the chain.</li>
+  <li><strong>Device button</strong> (top right) shows the output device and the rate sources are analysed at. It opens Settings.</li>
+  <li><strong>Status lines</strong> (bottom) show the state, the number of cycles and cycles in the chain, and what the app is doing.</li>
+  <li><strong>Cancel Operation</strong> (or <kbd>Esc</kbd>) stops a running analysis, pick or export and keeps the previous results. Settings are locked while an operation runs.</li>
+  <li><strong>Dismiss Error</strong> removes an error message. All actions stay available while it is shown.</li>
+  <li><strong>Exit App</strong> saves your settings and closes wfcTTL.</li>
+</ul>
+<p>Settings are saved automatically and restored at the next start.</p>
+
+<!-- ===================================================================== -->
+<h1 id="import">3. Import</h1>
+<figure><img src="images/import.png" alt="Import tab"></figure>
+
+<h2>Opening sources</h2>
+<ul>
+  <li><span class="ui">Import Sources...</span> or drag and drop. Formats: <code>.wav .aif .aiff .flac .mp3 .ogg</code>.</li>
+  <li>If you open several files at once, the first becomes the active source and the others wait in <span class="ui">Queued Sources</span>. <span class="ui">Activate Queue Head</span> loads the next one.</li>
+  <li><span class="ui">Recent Sources</span> lists earlier files. Click one to load it. <span class="ui">Delete Recent</span>, or right-click &rsaquo; <span class="ui">Remove from history</span>, removes an entry. Your audio file is not deleted.</li>
+  <li><span class="ui">Clear Source</span> unloads the active source and empties the queue.</li>
+</ul>
+
+<h2>Analysis region</h2>
+<p>By default the whole file is analysed. To analyse only a part, tick <span class="ui">Enable Analysis Region</span> and drag the two handles on the waveform.</p>
+<table>
+  <thead><tr><th style="width:32%">Control</th><th>Effect</th></tr></thead>
+  <tbody>
+    <tr><td><span class="ui">15s</span>, <span class="ui">30s</span>, <span class="ui">60s</span></td><td>Set the region to that length.</td></tr>
+    <tr><td><span class="ui">Lock Preset Length</span></td><td>Keep the chosen length while you move the region.</td></tr>
+    <tr><td><span class="ui">Reset To Full</span></td><td>Return to the whole file.</td></tr>
+    <tr><td><span class="ui">Go to Start</span>, <span class="ui">Go to End</span></td><td>Scroll to the start or end of the region.</td></tr>
+    <tr><td><span class="ui">Fit File</span>, <span class="ui">Fit Region</span></td><td>Zoom to show the whole file or the region.</td></tr>
+  </tbody>
+</table>
+<p>The region and view are remembered for each source file.</p>
+
+<!-- ===================================================================== -->
+<h1 id="detect">4. Detect</h1>
+<figure><img src="images/detect.png" alt="Detect tab"></figure>
+<p>Settings are on the left, the cycle grid and waveform in the middle, and the selected cycle on the right. <span class="ui">Basic</span> and <span class="ui">Advanced</span> switch how many settings are shown.</p>
+
+<h2 id="d-modes">Modes and basic settings</h2>
+<table>
+  <thead><tr><th style="width:24%">Mode</th><th>Use it for</th></tr></thead>
+  <tbody>
+    <tr><td><span class="ui">Analysis</span></td><td>General extraction. The balanced default.</td></tr>
+    <tr><td><span class="ui">SCW Library</span></td><td>Reusable single-cycle sets. Aims for uniform cycle lengths and reports whether the result is uniform.</td></tr>
+    <tr><td><span class="ui">All SCW</span></td><td>Broad capture of candidates from all active parts of the source, up to a set maximum.</td></tr>
+  </tbody>
+</table>
+<table>
+  <thead><tr><th style="width:24%">Setting</th><th style="width:22%">Range (default)</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><span class="ui">Shortest cycle</span></td><td>64 to 4096 (64)</td><td>In samples at 48 kHz; scaled to the output device rate.</td></tr>
+    <tr><td><span class="ui">Longest cycle</span></td><td>64 to 8192 (2048)</td><td>As above. At 48 kHz, 2048 samples reaches down to about 23 Hz.</td></tr>
+    <tr><td><span class="ui">Length tolerance</span></td><td>0.00 to 1.00 (0.15)</td><td>How much the period may vary. 0.00 requires exact agreement and can reject everything.</td></tr>
+    <tr><td><span class="ui">Similarity limit</span></td><td>0.00 to 1.00 (0.90)</td><td>With <span class="ui">Threshold Unique</span>: cycles whose shapes are more alike than this are listed once. Lower keeps fewer; 1.00 keeps all.</td></tr>
+  </tbody>
+</table>
+<p>Press <span class="ui">Analyze</span> after changing detection settings. At least 8 valid cycles must be found.</p>
+
+<h2 id="d-cycles">Working with cycles</h2>
+<ul>
+  <li>Click a cycle in the grid to show it on the waveform and see its start and end.</li>
+  <li><span class="ui">Preview</span> (<kbd>Space</kbd>) loops the selected cycle. The slider sets the level (&minus;60 to +6 dB, default &minus;12) and <span class="ui">Mute</span> silences it. Preview applies the export preparation, without the 16-bit rounding and dither.</li>
+  <li><span class="ui">Mark Bad</span> (<kbd>Ctrl+Shift+I</kbd>) excludes a cycle: <span class="ui">Auto-Pick</span>, <span class="ui">Re-Pick</span>, <span class="ui">Generate Chain Set</span> and the cycles Export adds to complete a chain all skip it. <span class="ui">Mark Good</span> (<kbd>Ctrl+I</kbd>), the normal state, includes it again. The cycle stays listed, and a chain already built does not change until you pick again. You can still add it to a chain by hand in the Library.</li>
+  <li><span class="ui">Cycle notes</span> hold a note for your own reference. Marks and notes last until you run Analyze again, load another source or close wfcTTL.</li>
+  <li><span class="ui">Remove Selected</span> takes a cycle out of the results. <span class="ui">Undo</span> and <span class="ui">Redo</span> reverse manual changes.</li>
+  <li><span class="ui">Snap to ZC</span> moves the cycle's ends to nearby zero crossings.</li>
+</ul>
+
+<h2 id="d-bounds">Editing boundaries</h2>
+<ol>
+  <li>Tick <span class="ui">Edit Boundaries</span>.</li>
+  <li>Drag a boundary marker on the waveform. With <span class="ui">Snap Drag To Zero-Crossing</span> ticked it lands on a nearby zero crossing.</li>
+  <li>Press <span class="ui">Re-Extract</span> to rebuild the cycles and their measurements from the edited boundaries.</li>
+</ol>
+<p><span class="ui">Reset Boundaries</span> restores the detected positions.</p>
+<div class="note">Running <span class="ui">Analyze</span> again replaces your edits, and the current chain is cleared.</div>
+
+<h2 id="d-pick">Building a chain</h2>
+<table>
+  <thead><tr><th style="width:28%">Button</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td><span class="ui">Auto-Pick</span></td><td>Builds one chain of <span class="ui">Target Count</span> cycles from the grid and opens Export.</td></tr>
+    <tr><td><span class="ui">Re-Pick</span></td><td>Raises the seed by one and builds another selection.</td></tr>
+    <tr><td><span class="ui">Generate Chain Set</span></td><td>Builds as many full chains as the listed cycles allow. With <span class="ui">Unbounded chain set</span> ticked, builds only the chains its picks fill, without making up a shortfall, up to the chain limit.</td></tr>
+  </tbody>
+</table>
+<table>
+  <thead><tr><th style="width:28%">Strategy</th><th>How it chooses</th></tr></thead>
+  <tbody>
+    <tr><td><span class="ui">Threshold Unique</span></td><td>Uses cycles that differ in shape by at least the amount set with <span class="ui">Similarity limit</span>.</td></tr>
+    <tr><td><span class="ui">Max-Min</span></td><td>Chooses cycles that are as different from each other as possible. No similarity limit.</td></tr>
+  </tbody>
+</table>
+<p>The same settings and seed on the same source give the same picks.</p>
+
+<h2 id="d-advanced">Advanced settings</h2>
+<p>Click a section heading to open it. Hover a control for its description.</p>
+<table>
+  <thead><tr><th style="width:27%">Detection: Tracking</th><th style="width:20%">Range (default)</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>Zero-crossing hysteresis (<code>zcHysteresisRatio</code>)</td><td>0 to 0.50 (0.03)</td><td>Ignores crossings caused by small noise. Raise for hissy sources.</td></tr>
+    <tr><td>Zero-crossing mode</td><td>Auto, Pos, Neg (Auto)</td><td>Whether a cycle starts on a rising or falling edge.</td></tr>
+    <tr><td>Consensus threshold</td><td>0 to 1 (0.50)</td><td>How strongly the pitch detectors must agree. Lower if few cycles are found; raise to reject unstable parts.</td></tr>
+    <tr><td><span class="ui">Adaptive tolerance</span></td><td>off</td><td>Widens the length tolerance when pitch drifts, for example with vibrato.</td></tr>
+  </tbody>
+</table>
+<table>
+  <thead><tr><th style="width:27%">Detection: Cycle Filters</th><th style="width:20%">Range (default)</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>Minimum cycle level (RMS)</td><td>0 to 1 (0.00001)</td><td>Quieter cycles are rejected.</td></tr>
+    <tr><td>Maximum boundary offset</td><td>0 to 1 (0.10)</td><td>Largest level allowed at a cycle's start. Lower gives cleaner loops but rejects more.</td></tr>
+    <tr><td>Maximum cycles (All SCW)</td><td>100 to 50000 (10000)</td><td>Cycles past the limit are dropped.</td></tr>
+    <tr><td><span class="ui">Enable spectral method</span></td><td>on</td><td>Adds a spectral pitch detector. Better on complex tones; off is faster.</td></tr>
+  </tbody>
+</table>
+<table>
+  <thead><tr><th style="width:27%">Selection: Strategy</th><th style="width:20%">Range (default)</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>Balance by</td><td>Spectral centroid, F0, Odd/Even, Hybrid (centroid)</td><td>Sound feature the picks are spread across: brightness, pitch, harmonic balance, or a mix.</td></tr>
+    <tr><td>Bins</td><td>1 to 16 (6)</td><td>Number of groups for that feature. More bins spread more evenly. Shared with Export.</td></tr>
+    <tr><td>Similarity limit</td><td>0 to 1 (0.90)</td><td>The same setting as in Basic.</td></tr>
+    <tr><td>Seed</td><td>whole number (0)</td><td>Sets the pick order.</td></tr>
+  </tbody>
+</table>
+<table>
+  <thead><tr><th style="width:27%">Selection: Filters</th><th style="width:20%">Format</th><th>Meaning (blank = off)</th></tr></thead>
+  <tbody>
+    <tr><td>Minimum confidence</td><td>0 to 1</td><td>Drops cycles detected with lower confidence.</td></tr>
+    <tr><td>Centroid range</td><td><code>min,max</code> in Hz</td><td>Keeps cycles with brightness in the range, e.g. <code>200,4000</code>.</td></tr>
+    <tr><td>F0 range</td><td><code>min,max</code> in Hz</td><td>Keeps cycles with pitch in the range, e.g. <code>40,2000</code>.</td></tr>
+  </tbody>
+</table>
+<p><strong>Selection: Chain Set</strong> holds <span class="ui">Unbounded chain set</span> (off) and the chain limit (1 to 64, default 8).</p>
+<p><span class="ui">Reset Detection</span> and <span class="ui">Reset Selection</span> restore the defaults.</p>
+
+<h2 id="d-presets" style="break-before: page">Presets</h2>
+<p>A preset stores detection, selection and export settings. They are under <span class="ui">Advanced &rsaquo; Presets</span>.</p>
+<table>
+  <thead><tr><th style="width:24%">Built-in preset</th><th>What it changes compared with Analysis</th></tr></thead>
+  <tbody>
+    <tr><td><span class="ui">Analysis</span></td><td>The defaults, with 8 cycles per chain and 367-sample frames.</td></tr>
+    <tr><td><span class="ui">SCW Library</span></td><td>SCW Library mode, stricter consensus (0.75) and level (0.005), similarity 0.80, fixed seed.</td></tr>
+    <tr><td><span class="ui">All SCW</span></td><td>All SCW mode.</td></tr>
+    <tr><td><span class="ui">Fast</span></td><td>No spectral method, at most 4000 cycles, Max-Min, linear resampler, no dither.</td></tr>
+    <tr><td><span class="ui">Relaxed</span></td><td>For difficult sources: consensus 0.25, tolerance 0.40, adaptive tolerance, very low level threshold, similarity 0.97.</td></tr>
+  </tbody>
+</table>
+<ul>
+  <li><span class="ui">Apply Preset</span> loads the chosen preset. The label below shows which preset is applied and whether you changed it.</li>
+  <li><span class="ui">Save Preset</span>: type a name in the preset box and save your current settings.</li>
+  <li><span class="ui">Duplicate Preset</span> and <span class="ui">Rename Preset</span> use the name typed in the box.</li>
+  <li><span class="ui">Reset Preset</span> discards changes since the preset was applied.</li>
+  <li><span class="ui">Delete Preset</span> removes a user preset. Built-in presets cannot be renamed or deleted.</li>
+</ul>
+
+<!-- ===================================================================== -->
+<h1 id="library">5. Library</h1>
+<figure><img src="images/library.png" alt="Library tab"></figure>
+<p>Collections are on the left, saved cycles in the middle, and the export chain on the right.</p>
+
+<h2>Saving and organising</h2>
+<ul>
+  <li><span class="ui">Save detection</span> stores the current Detect results as a collection. Type a <span class="ui">Collection name</span> first to save a new, separately named copy.</li>
+  <li><span class="ui">Save view</span> copies every cycle currently shown into a new named collection.</li>
+  <li><span class="ui">Rename</span>: select a collection, press Rename, edit the name, then press Enter or <span class="ui">Apply</span>. <kbd>Esc</kbd> cancels.</li>
+  <li><span class="ui">Delete</span> moves the collection to the Recycle Bin after you confirm. Remove its cycles from the chain first.</li>
+</ul>
+
+<h2>Browsing</h2>
+<ul>
+  <li><span class="ui">All saved</span> shows every collection. Click collections to tick them and combine them.</li>
+  <li><span class="ui">Current detection</span> shows the cycles from the Detect tab.</li>
+  <li><span class="ui">All</span>, <span class="ui">Unique</span>, <span class="ui">Rejected</span> compare the shown cycles: Unique lists one of each shape at the <span class="ui">Similarity limit</span>, Rejected lists the ones left out.</li>
+  <li><span class="ui">List</span> / <span class="ui">Grid</span> switches the view. Choose <span class="ui">Sort by</span> and press <span class="ui">Sort Library</span>.</li>
+  <li><kbd>Ctrl</kbd>+click and <kbd>Shift</kbd>+click select several cycles; <span class="ui">Select All</span> (<kbd>Ctrl+A</kbd>) selects all shown.</li>
+</ul>
+
+<h2>Filters and metadata</h2>
+<p>Type in the search box to search collections, sources, cycles and tags. <span class="ui">Filters + metadata</span> opens more:</p>
+<ul>
+  <li><strong>Tag</strong> matches a whole tag, ignoring letter case.</li>
+  <li><strong>F0</strong>, <strong>Centroid</strong> and <strong>RMS</strong> take a range as <code>min:max</code>. Either side may be empty.</li>
+  <li><strong>Filter Presets</strong>: name the current filter and press <span class="ui">Save</span>; use <span class="ui">Apply</span> or <span class="ui">Delete</span> later.</li>
+  <li><strong>Metadata</strong>: set a <span class="ui">Display name</span> and comma-separated tags for one selected cycle, then <span class="ui">Save Metadata</span>. <span class="ui">Bulk Rename</span> numbers the selected cycles using the display name as a prefix; tags are not changed.</li>
+</ul>
+
+<h2>The export chain</h2>
+<ul>
+  <li><span class="ui">Add to chain</span> appends the selected cycles (with nothing selected, the first one shown). The same cycle may appear more than once, and cycles from different collections may be mixed.</li>
+  <li><span class="ui">Move Up</span>, <span class="ui">Move Down</span>, <span class="ui">Swap Ends</span> and <span class="ui">Delete</span> arrange the slots. Delete removes the slot, not the saved cycle.</li>
+  <li>Choose an order and press <span class="ui">Sort</span>. <span class="ui">Undo</span> / <span class="ui">Redo</span> reverse chain edits.</li>
+  <li><span class="ui">Send to Export</span> opens the Export tab with this chain.</li>
+</ul>
+
+<!-- ===================================================================== -->
+<h1 id="export">6. Export</h1>
+<figure><img src="images/export.png" alt="Export tab"></figure>
+
+<h2>Settings</h2>
+<table>
+  <thead><tr><th style="width:24%">Setting</th><th style="width:30%">Choices (default)</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><span class="ui">Cycles per chain</span></td><td>4, 8, 16, 32, 64 (8)</td><td>The shared Target Count.</td></tr>
+    <tr><td><span class="ui">Sample rate</span></td><td>44.1 kHz, 48 kHz (48)</td><td>Rate of the exported WAV files.</td></tr>
+    <tr><td><span class="ui">Frame length</span></td><td>see below (367)</td><td>Samples per cycle.</td></tr>
+    <tr><td><span class="ui">Resampler</span> *</td><td>HQ bandlimited, Linear fallback (HQ)</td><td>How cycles are stretched to the frame length.</td></tr>
+    <tr><td><span class="ui">Dither</span> *</td><td>TPDF, None (TPDF)</td><td>Noise shaping of the 16-bit rounding.</td></tr>
+    <tr><td><span class="ui">Balance bins</span> *</td><td>1 to 16 (6)</td><td>Same as <em>Bins</em> on Detect.</td></tr>
+  </tbody>
+</table>
+<p>* Shown under <span class="ui">Advanced</span>. <span class="ui">Reset Export</span> restores the defaults.</p>
+
+<h3>Frame length</h3>
+<table>
+  <thead><tr><th style="width:24%">Sample rate</th><th>Frame lengths</th></tr></thead>
+  <tbody>
+    <tr><td>48 kHz</td><td>128, 256, 367 (C3), 512, 734 (C2), 1024, 2048</td></tr>
+    <tr><td>44.1 kHz</td><td>128, 256, 337 (C3), 512, 674 (C2), 1024, 2048</td></tr>
+  </tbody>
+</table>
+<p>A frame length marked <em>C3</em> or <em>C2</em> makes a cycle looped at the file's sample rate sound at that note.</p>
+
+<h3>Single cycle files</h3>
+<p>Tick <span class="ui">Target-length cycles</span> to also write each exported cycle as its own WAV at the frame length. <span class="ui">Cycle filename</span> sets the name (default <code>cycle_{group}{id}</code>). You can use <code>{export}</code>, <code>{group}</code> and <code>{id}</code>; <code>.wav</code> is added for you. Keep <code>{group}</code> and <code>{id}</code> so names stay unique.</p>
+
+<h2>Exporting</h2>
+<p><span class="ui">Export</span> needs at least <em>Cycles per chain</em> cycles in the chain. The line above the settings says how many chains will be written, how many cycles are left over, or how many are added from the available cycles. The waveform shows each chain exactly as prepared; pick one from the list when there are several. <span class="ui">Preview</span> plays the selected cycle.</p>
+<p>Each cycle is prepared the same way for preview and export: its DC offset is removed, its phase is aligned where possible, it is resampled to the frame length, and it is normalised to a peak of &minus;0.1 dBFS. The files are mono 16-bit WAV.</p>
+<p><span class="ui">Show details</span> displays detection statistics and audio device information. <span class="ui">Open in Explorer</span> shows the last export.</p>
+
+<h3>What is written</h3>
+<pre>&lt;export folder&gt;\
+  exp_&lt;number&gt;\
+    chains\
+      c3_8_001.wav          frame length (c3, c2 or len512), cycles per chain, chain number
+    cycles\len367\          only with Target-length cycles
+      cycle_....wav
+    export.json             settings used and the source position of every cycle</pre>
+<p>Every export gets a new folder, so earlier results are not overwritten.</p>
+
+<!-- ===================================================================== -->
+<h1 id="settings">7. Settings</h1>
+<figure><img src="images/settings.png" alt="Settings tab"></figure>
+<table>
+  <thead><tr><th style="width:28%">Setting</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><span class="ui">Output device</span></td><td>Device used for preview. Sources are analysed at its sample rate, so choosing a device with another rate reloads the open source. If a saved device is missing, choose another.</td></tr>
+    <tr><td><span class="ui">Library</span></td><td>Folder where Save detection stores cycles.</td></tr>
+    <tr><td><span class="ui">Exports</span></td><td>Folder where exports are written.</td></tr>
+    <tr><td><span class="ui">Max decoded audio</span></td><td>256 to 4096 MiB (default 2048). Larger audio is rejected before it is read.</td></tr>
+    <tr><td><span class="ui">Max metadata file</span></td><td>1, 4, 16 or 64 MiB (default 16). Limit for settings, preset, library and export JSON files.</td></tr>
+    <tr><td><span class="ui">Open Log Folder</span></td><td>Shows the diagnostic logs.</td></tr>
+  </tbody>
+</table>
+
+<!-- ===================================================================== -->
+<h1 id="files">8. Files and folders</h1>
+<p>wfcTTL keeps its own data in <code>Documents\David303ttl\wfcTTL</code>:</p>
+<table>
+  <thead><tr><th style="width:32%">Item</th><th>Contents</th></tr></thead>
+  <tbody>
+    <tr><td><code>settings.json</code></td><td>Settings, recent sources, filter presets.</td></tr>
+    <tr><td><code>presets\detect\</code></td><td>Your Detect presets.</td></tr>
+    <tr><td><code>session_recovery.json</code></td><td>State used to recover after an unclean shutdown.</td></tr>
+    <tr><td><code>window_state.txt</code></td><td>Window position and size.</td></tr>
+    <tr><td><code>logs\wfcTTL.log</code></td><td>Diagnostics. The previous log is <code>wfcTTL.log.1</code>. Lines name files without their folders.</td></tr>
+  </tbody>
+</table>
+<p>The library and export folders are the ones you choose. Each library collection is a folder with a <code>cycles.json</code> table and one WAV per cycle. To back up your work, copy the library folder and <code>presets</code>.</p>
+<p>To remove wfcTTL, delete <code>wfcTTL.exe</code> and, if you want, the data folder above.</p>
+
+<h2>Session recovery</h2>
+<p>If wfcTTL did not close cleanly, it offers at the next start to restore the source, chain and settings. Press <kbd>Enter</kbd> (Restore) or <kbd>Esc</kbd> (Discard). <span class="ui">Dismiss Crash</span> on the Export tab removes the notice.</p>
+
+<!-- ===================================================================== -->
+<h1 id="keys">9. Keyboard and mouse</h1>
+<table>
+  <thead><tr><th style="width:28%">Keys</th><th>Action</th></tr></thead>
+  <tbody>
+    <tr><td><kbd>Ctrl+O</kbd></td><td>Open audio files</td></tr>
+    <tr><td><kbd>Ctrl+1</kbd> to <kbd>Ctrl+4</kbd></td><td>Import, Detect, Library, Export tab</td></tr>
+    <tr><td><kbd>Ctrl+Enter</kbd></td><td>Analyze</td></tr>
+    <tr><td><kbd>Space</kbd></td><td>Preview on / off</td></tr>
+    <tr><td><kbd>Ctrl+I</kbd></td><td>Include the selected cycle (Mark Good)</td></tr>
+    <tr><td><kbd>Ctrl+Shift+I</kbd></td><td>Exclude the selected cycle (Mark Bad)</td></tr>
+    <tr><td><kbd>Ctrl+R</kbd></td><td>Re-Pick</td></tr>
+    <tr><td><kbd>Ctrl+Shift+G</kbd></td><td>Generate Chain Set</td></tr>
+    <tr><td><kbd>Ctrl+A</kbd></td><td>Select all shown Library cycles</td></tr>
+    <tr><td><kbd>Ctrl+=</kbd> / <kbd>Ctrl+-</kbd></td><td>Zoom the waveform in / out</td></tr>
+    <tr><td><kbd>Ctrl+E</kbd></td><td>Export</td></tr>
+    <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Undo / Redo</td></tr>
+    <tr><td><kbd>Ctrl+,</kbd></td><td>Choose the output device</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Cancel the running operation</td></tr>
+  </tbody>
+</table>
+<table>
+  <thead><tr><th style="width:28%">Mouse on a waveform</th><th>Action</th></tr></thead>
+  <tbody>
+    <tr><td>Wheel</td><td>Scroll</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+wheel</td><td>Zoom around the pointer</td></tr>
+    <tr><td>Drag</td><td>Scroll; drag a region handle or (in Edit Boundaries) a boundary marker to move it</td></tr>
+  </tbody>
+</table>
+
+<!-- ===================================================================== -->
+<h1 id="trouble">10. Troubleshooting</h1>
+<table>
+  <thead><tr><th style="width:36%">Problem</th><th>Cause and remedy</th></tr></thead>
+  <tbody>
+    <tr><td>A file is not accepted</td><td>Check the format, the sample rate (8 to 192 kHz), the length (at least 0.25 s) and <span class="ui">Max decoded audio</span>.</td></tr>
+    <tr><td>Analyze finds few or no cycles</td><td>Select a steadier region. Set <span class="ui">Longest cycle</span> long enough for low notes. Raise <span class="ui">Length tolerance</span>, lower the consensus threshold, or apply <span class="ui">Relaxed</span>. For noise, raise the zero-crossing hysteresis.</td></tr>
+    <tr><td>"Picked X of Y"</td><td>Too few different cycles. Raise <span class="ui">Similarity limit</span>, lower <span class="ui">Target Count</span>, clear the selection filters, or include cycles you marked bad.</td></tr>
+    <tr><td>Only a few cycles are listed although many were detected</td><td>Similar cycles are listed once. Set <span class="ui">Similarity limit</span> to 1.00 to see all.</td></tr>
+    <tr><td>Export is greyed out</td><td>The chain holds fewer cycles than <em>Cycles per chain</em>.</td></tr>
+    <tr><td>No sound</td><td>Check <span class="ui">Output device</span>, the preview level and <span class="ui">Mute</span>. After a device is disconnected, choose it again or pick another.</td></tr>
+    <tr><td>Clicks when a cycle loops</td><td>Lower the maximum boundary offset and Analyze again, or use <span class="ui">Snap to ZC</span>.</td></tr>
+    <tr><td>Something else</td><td>Open the log folder from Settings and include <code>wfcTTL.log</code> with your report.</td></tr>
+  </tbody>
+</table>
+
+<!-- ===================================================================== -->
+<h1 class="flow" id="license">11. Licence</h1>
+<p>wfcTTL is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.</p>
+<p>It is distributed in the hope that it will be useful, but <strong>without any warranty</strong>; without even the implied warranty of merchantability or fitness for a particular purpose. The full licence text is in <code>LICENSE.md</code>, next to <code>wfcTTL.exe</code>. It is also at <a href="https://www.gnu.org/licenses/">https://www.gnu.org/licenses/</a>.</p>
+<p>Source code and problem reports: <a href="https://github.com/David303ttl/wfcTTL">https://github.com/David303ttl/wfcTTL</a>.</p>
+
+</body>
+</html>

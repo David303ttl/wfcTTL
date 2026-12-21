@@ -1,0 +1,58 @@
+{
+    "version": 3,
+    "configurePresets": [
+        {
+            "name": "default",
+            "displayName": "Visual Studio x64",
+            "generator": "Visual Studio 18 2026",
+            "architecture": "x64",
+            "binaryDir": "${sourceDir}/build"
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "default",
+            "configurePreset": "default",
+            "displayName": "Build Release",
+            "configuration": "Release",
+            "jobs": 0
+        },
+        {
+            "name": "debug",
+            "configurePreset": "default",
+            "displayName": "Build Debug",
+            "configuration": "Debug",
+            "jobs": 0
+        }
+    ],
+    "testPresets": [
+        {
+            "name": "default",
+            "configurePreset": "default",
+            "displayName": "Test Release (fast suites)",
+            "configuration": "Release",
+            "filter": {
+                "include": {
+                    "label": "fast"
+                }
+            }
+        },
+        {
+            "name": "debug",
+            "configurePreset": "default",
+            "displayName": "Test Debug (fast suites)",
+            "configuration": "Debug",
+            "filter": {
+                "include": {
+                    "label": "fast"
+                }
+            }
+        },
+        {
+            "name": "all",
+            "configurePreset": "default",
+            "displayName": "Test Release (all suites)",
+            "configuration": "Release"
+        }
+    ]
+}

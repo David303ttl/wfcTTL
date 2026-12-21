@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (c) 2026 Pawel Marczak
+
+#pragma once
+
+namespace wfcttl::tests {
+
+inline constexpr wchar_t kTestScratchRoot[] = LR"(@CMAKE_SOURCE_DIR@/build/test-scratch)";
+inline constexpr wchar_t kScwsWavPath[] = LR"(@CMAKE_SOURCE_DIR@/input/SCWS-tests.wav)";
+
+}

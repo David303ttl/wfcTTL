@@ -1,0 +1,33 @@
+# clang-tidy configuration for wfcTTL project
+# Run with: cmake --build . --target clang-tidy
+
+InheritParentConfig: true
+
+# Checks to enable
+Checks: >-
+  bugprone-*,
+  modernize-*,
+  performance-*,
+  readability-*,
+  cppcoreguidelines-*,
+  clang-analyzer-*,
+
+# Checks to disable (too noisy or not applicable)
+CheckOptions:
+  - key: readability-function-cognitive-complexity.Threshold
+    value: 50  # Allow complex DSP functions
+  - key: modernize-use-trailing-return-type.IgnoreMacros
+    value: true  # Don't warn in macro expansions
+  - key: cppcoreguidelines-avoid-magic-numbers.IgnorePowersOfTwoIntegerLiterals
+    value: true  # Allow 2, 4, 8, 16, etc.
+  - key: cppcoreguidelines-pro-bounds-array-to-pointer-decay.IgnoreMacros
+    value: true
+
+# Warnings as errors (comment out for initial baseline)
+WarningsAsErrors: ''
+
+# Header filter (analyze all headers)
+HeaderFilterRegex: '^(?!.*libs/).*'
+
+# Format style (use .clang-format file)
+FormatStyle: file

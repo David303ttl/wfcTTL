@@ -1,0 +1,6 @@
+build/
+.vs/
+dist/
+
+# Private audio used by local tests; not distributed.
+input/

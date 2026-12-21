@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (c) 2026 Pawel Marczak
+
+#ifndef DAVID303TTL_WFCTTL_CORE_APP_VERSION_H
+#define DAVID303TTL_WFCTTL_CORE_APP_VERSION_H
+
+namespace david303ttl::wfcTTL::core {
+
+inline constexpr char kAppVersion[] = "@PROJECT_VERSION@";
+
+}
+
+#endif

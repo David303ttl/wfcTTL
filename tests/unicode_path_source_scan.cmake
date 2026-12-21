@@ -1,0 +1,51 @@
+cmake_minimum_required(VERSION 3.28)
+
+if (NOT DEFINED SOURCE_ROOT OR NOT IS_DIRECTORY "${SOURCE_ROOT}")
+    message(FATAL_ERROR "Set SOURCE_ROOT to the source directory to scan.")
+endif()
+
+file(GLOB_RECURSE source_files LIST_DIRECTORIES FALSE
+        "${SOURCE_ROOT}/*.cpp" "${SOURCE_ROOT}/*.h")
+
+set(path_type "(std::filesystem::|fs::)path")
+set(path_constructor "${path_type}([ \t\r\n]*[({]|[ \t\r\n]+[A-Za-z_][A-Za-z_0-9]*[ \t\r\n]*[{])[ \t\r\n]*")
+set(violations)
+foreach (source_file IN LISTS source_files)
+    file(READ "${source_file}" contents)
+    unset(violation)
+
+    if (contents MATCHES "\\.(string|generic_string)[ \t\r\n]*\\(")
+        set(violation "path string conversion")
+    elseif (contents MATCHES "${path_constructor}((u8)?\"|std::(string|string_view|basic_string[ \t]*<[ \t]*char))")
+        set(violation "narrow string passed to a path")
+    else()
+        string(REGEX MATCHALL "std::(string|string_view)([ \t]+const)?[ \t*&]+[A-Za-z_][A-Za-z_0-9]*"
+                string_declarations "${contents}")
+        string(REGEX MATCHALL "char[ \t]*\\*[ \t]*(const[ \t]+)?[A-Za-z_][A-Za-z_0-9]*"
+                char_declarations "${contents}")
+        set(narrow_names)
+        foreach (declaration IN LISTS string_declarations char_declarations)
+            string(REGEX REPLACE ".*[ \t*&]([A-Za-z_][A-Za-z_0-9]*)$" "\\1" name "${declaration}")
+            list(APPEND narrow_names "${name}")
+        endforeach()
+        list(REMOVE_DUPLICATES narrow_names)
+        list(JOIN narrow_names "|" narrow_arguments)
+        if (narrow_arguments AND contents MATCHES "${path_constructor}(${narrow_arguments})[ \t\r\n]*[)}]")
+            set(violation "narrow variable passed to a path")
+        endif()
+    endif()
+
+    if (DEFINED violation)
+        string(FIND "${contents}" "${CMAKE_MATCH_0}" match_offset)
+        string(SUBSTRING "${contents}" 0 "${match_offset}" preceding_text)
+        string(REGEX REPLACE "[^\n]+" "" preceding_newlines "${preceding_text}")
+        string(LENGTH "${preceding_newlines}" line_index)
+        math(EXPR line_number "${line_index} + 1")
+        list(APPEND violations "${source_file}:${line_number}: ${violation}")
+    endif()
+endforeach()
+
+if (violations)
+    list(JOIN violations "\n" violation_report)
+    message(FATAL_ERROR "Unicode path source scan failed:\n${violation_report}")
+endif()
